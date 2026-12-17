@@ -6,7 +6,21 @@ import TapHelmCore
         tests.testCapturedReports()
         tests.testBrokenSequences()
         tests.testRepeatBurstAndEpisodeBoundary()
+        tests.testNavigation()
         print("Passed: five gestures, duplicate releases, invalid frames, timeouts and repeat limits")
+    }
+
+    func testNavigation() {
+        precondition(VideoNavigation.route(hasNext: true, position: "(8/9)", hasCollection: true) == .next)
+        precondition(VideoNavigation.route(hasNext: false, position: "(9/9)", hasCollection: true) == .recommendation)
+        precondition(VideoNavigation.route(hasNext: false, position: nil, hasCollection: false) == .recommendation)
+        precondition(VideoNavigation.route(hasNext: false, position: "(8/9)", hasCollection: true) == .unavailable)
+        precondition(VideoNavigation.route(hasNext: false, position: nil, hasCollection: true) == .unavailable)
+        precondition(VideoNavigation.route(hasNext: true, position: "(10/9)", hasCollection: true) == .unavailable)
+        precondition(!VideoNavigation.eligible("已看过", seen: ["已看过"]))
+        precondition(!VideoNavigation.eligible("广告 · 示例", seen: []))
+        precondition(VideoNavigation.eligible("新视频", seen: []))
+        print("Passed: collection boundaries, standalone recommendations and exclusions")
     }
 
     func testCapturedReports() {
