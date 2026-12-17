@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.dSYM/
+*.log
+/tools/probe
+/tools/check
+/prototype/remote
+/captures/
