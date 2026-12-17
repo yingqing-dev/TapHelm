@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "TapHelmCore"),
+        .executableTarget(name: "TapHelm", dependencies: ["TapHelmCore"]),
         .executableTarget(name: "Replay", dependencies: ["TapHelmCore"], path: "Tests/TapHelmCoreTests")
     ]
 )
