@@ -138,13 +138,13 @@ struct Panel: View {
             }
             Label(model.device, systemImage: model.connected ? "checkmark.circle.fill" : "antenna.radiowaves.left.and.right")
                 .foregroundStyle(model.connected ? Color.green : .secondary)
-            Text(model.available ? "哔哩哔哩 · 追剧预设" : "等待打开哔哩哔哩客户端").font(.callout)
+            Text(model.available ? "B 站视频控制" : "等待打开哔哩哔哩客户端").font(.callout)
             Divider()
             VStack(spacing: 8) {
                 key(.up)
                 HStack { key(.left); key(.center); key(.right) }
                 key(.down)
-                Text("长按上下调系统音量 · 底色标记最近一键").font(.caption).foregroundStyle(.secondary)
+                Text("合集优先，末尾进入推荐 · 长按上下调音量").font(.caption).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity)
             if !model.inputAllowed && !model.ready {
                 SwiftUI.Button("收不到按键？检查输入监控…") {
@@ -171,7 +171,7 @@ struct Panel: View {
                 Text(entry.element).font(.caption.monospacedDigit()).textSelection(.enabled)
             }
             HStack {
-                Text("TapHelm · M1").foregroundStyle(.secondary)
+                Text("TapHelm · M1.1").foregroundStyle(.secondary)
                 Spacer()
                 SwiftUI.Button("退出") { NSApp.terminate(nil) }
             }
