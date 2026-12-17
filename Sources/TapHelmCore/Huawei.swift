@@ -1,5 +1,5 @@
 public enum Button: String, CaseIterable {
-    case up = "▲ 上一集", down = "▼ 下一集", left = "⏻ 后退", right = "M 前进", center = "● 播放 / 暂停"
+    case up = "▲ 历史返回", down = "▼ 下一条", left = "⏻ 后退", right = "M 前进", center = "● 播放 / 暂停"
 }
 
 public struct Huawei {
@@ -49,14 +49,14 @@ public struct Huawei {
 }
 
 public struct RepeatGate {
-    private var episode = -Double.infinity
+    private var navigation: (button: Button, time: Double)?
     private var previous: [Button: Double] = [:]
     public init() {}
 
     public mutating func allow(_ button: Button, at time: Double) -> Bool {
         if button == .up || button == .down {
-            guard time - episode >= 1.5 else { return false }
-            episode = time
+            if let navigation, navigation.button == button, time - navigation.time < 1.5 { return false }
+            navigation = (button, time)
             return true
         }
         defer { previous[button] = time }

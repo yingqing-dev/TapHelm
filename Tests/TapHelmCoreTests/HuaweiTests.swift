@@ -40,8 +40,11 @@ import TapHelmCore
     func testRepeatBurstAndEpisodeBoundary() {
         var gate = RepeatGate()
         precondition(gate.allow(.up, at: 0))
-        precondition(!gate.allow(.down, at: 1))
-        precondition(gate.allow(.down, at: 1.5))
+        precondition(!gate.allow(.up, at: 0.1))
+        precondition(gate.allow(.down, at: 0.2))
+        precondition(gate.allow(.up, at: 0.3))
+        precondition(!gate.allow(.up, at: 1.7))
+        precondition(gate.allow(.up, at: 1.8))
         precondition(gate.allow(.right, at: 2))
         for index in 1...25 { precondition(!gate.allow(.right, at: 2 + Double(index)*0.5)) }
         precondition(gate.allow(.right, at: 16))
