@@ -26,6 +26,17 @@ final class Bilibili {
         return value
     }
 
+    private static func focusProblem(_ app: AXUIElement) -> String? {
+        var focus: CFTypeRef?
+        let status = AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focus)
+        if status == .noValue { return nil }
+        guard status == .success, let focus,
+              let role = read(focus as! AXUIElement, kAXRoleAttribute) as? String,
+              ["AXWebArea", "AXWindow", "AXGroup", "AXButton", "AXVideo"].contains(role)
+        else { return "请退出输入框或检查辅助功能权限" }
+        return nil
+    }
+
     private static func validate(_ pid: pid_t) -> String? {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.15)
@@ -36,39 +47,33 @@ final class Bilibili {
               !title.hasPrefix("哔哩哔哩 ("), read(window, kAXMinimizedAttribute) as? Bool == false
         else { return "请打开非最小化的播放窗口" }
         let editable = ["AXTextField", "AXTextArea", "AXComboBox", "AXSearchField"]
-        let deadline = ProcessInfo.processInfo.systemUptime + 0.45
+        let deadline = ProcessInfo.processInfo.systemUptime + 0.8
         var stack = [window]
         var player = false
-        var focusKnown = false
-        var inputs = 0
         var count = 0
-        if let focus = read(app, kAXFocusedUIElementAttribute) {
-            guard let role = read(focus as! AXUIElement, kAXRoleAttribute) as? String,
-                  ["AXWebArea", "AXWindow", "AXGroup", "AXButton", "AXVideo"].contains(role)
-            else { return "请退出输入框" }
-            focusKnown = true
-        }
+        if let reason = focusProblem(app) { return reason }
         while let node = stack.popLast() {
             count += 1
             guard count <= 2400, ProcessInfo.processInfo.systemUptime < deadline,
                   let role = read(node, kAXRoleAttribute) as? String else { return "无法确认播放器焦点" }
             if editable.contains(role) {
                 guard read(node, kAXFocusedAttribute) as? Bool == false else { return "请退出输入框" }
-                inputs += 1
             }
             if role == "AXButton", read(node, kAXDescriptionAttribute) as? String == "播放/暂停" {
                 player = true
-                if focusKnown { break }
             }
-            if let children = read(node, kAXChildrenAttribute) as? [AXUIElement] {
+            var descendants: CFTypeRef?
+            let status = AXUIElementCopyAttributeValue(node, kAXChildrenAttribute as CFString, &descendants)
+            guard status == .success || status == .attributeUnsupported || status == .noValue
+            else { return "播放窗口读取中断" }
+            if let children = descendants as? [AXUIElement] {
                 stack.append(contentsOf: children.reversed())
             }
         }
         guard player else { return "未找到播放控件" }
-        guard focusKnown || inputs > 0 else { return "无法确认输入焦点，请先点击视频" }
         guard let current = read(app, kAXFocusedWindowAttribute), CFEqual(current, windowRef)
         else { return "窗口已切换" }
-        return nil
+        return focusProblem(app)
     }
 
     func send(_ button: Button, to app: NSRunningApplication, result: @escaping (String) -> Void) {
